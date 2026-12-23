@@ -1,4 +1,4 @@
-# Banking Application Frontend - Phase 1 & 2 Implementation Summary
+# Global Finance Bank Frontend - Phase 1 & 2 Implementation Summary
 
 ## Phase 1: Project Setup
 

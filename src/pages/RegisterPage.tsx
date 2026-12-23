@@ -62,7 +62,8 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
       <div className="max-w-md w-full space-y-6 bg-white rounded-lg shadow dark:bg-gray-800 p-8">
-        <div>
+        <div className="text-center">
+          <img src="/global-finance-bank-logo.svg" alt="Global Finance Bank logo" className="h-12 w-auto mx-auto bg-white rounded-md px-2 py-1" />
           <h2 className="mt-6 text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100 center-text">
             Create account
           </h2>
@@ -175,3 +176,5 @@ export const RegisterPage: React.FC = () => {
     </div>
   )
 }
+
+export default RegisterPage

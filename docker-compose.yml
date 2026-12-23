@@ -23,11 +23,11 @@ services:
       - database
     restart: unless-stopped
     networks:
-      - banking-network
+      - global-finance-bank-network
 
   database:
     image: postgres:15-alpine
-    container_name: banking_db
+    container_name: global-finance-bank-db
     environment:
       - POSTGRES_DB=banking
       - POSTGRES_USER=banking_user
@@ -38,7 +38,7 @@ services:
       - "5432:5432"
     restart: unless-stopped
     networks:
-      - banking-network
+      - global-finance-bank-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U banking_user -d banking_db"]
       interval: 10s
@@ -49,5 +49,5 @@ volumes:
   pg_data:
 
 networks:
-  banking-network:
+  global-finance-bank-network:
     driver: bridge

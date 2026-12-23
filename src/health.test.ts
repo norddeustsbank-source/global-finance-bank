@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import app from './index';
 
-describe('Banking API Health Checks', () => {
+describe('Global Finance Bank API Health Checks', () => {
   let server: any;
 
   beforeAll((done) => {
@@ -17,12 +17,12 @@ describe('Banking API Health Checks', () => {
     const response = await request(app).get('/health');
     expect(response.status).toBe(200);
     expect(response.body.status).toBe('ok');
-    expect(response.body.service).toBe('banking-api');
+    expect(response.body.service).toBe('global-finance-bank-api');
   });
 
   it('should return root endpoint info', async () => {
     const response = await request(app).get('/');
     expect(response.status).toBe(200);
-    expect(response.body.message).toBe('Banking Application API');
+    expect(response.body.message).toBe('Global Finance Bank API');
   });
 });

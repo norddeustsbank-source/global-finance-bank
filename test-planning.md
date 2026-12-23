@@ -1,8 +1,8 @@
-# Banking Application Test Plan
+# Global Finance Bank Test Plan
 
 ## Overview
 
-This test plan covers the banking application across 6 implementation phases, aligned with the implementation roadmap. Following TDD principles and FlowDeck testing standards, all code must achieve 80%+ line coverage.
+This test plan covers the Global Finance Bank application across 6 implementation phases, aligned with the implementation roadmap. Following TDD principles and FlowDeck testing standards, all code must achieve 80%+ line coverage.
 
 ---
 

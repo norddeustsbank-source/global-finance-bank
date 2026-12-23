@@ -1,6 +1,6 @@
 {
-  "name": "Banking Application Dev Container",
-  "description": "Development container for banking application backend, database, and frontend",
+  "name": "Global Finance Bank Dev Container",
+  "description": "Development container for Global Finance Bank backend, database, and frontend",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:0-20",
   "variesBy": ["postgres", "frontend"],
 

@@ -1,6 +1,6 @@
 # Operator Memory - Project Context
 
-## Project: Banking Application
+## Project: Global Finance Bank
 **Status**: Test planning phase - Phase 1-2 setup concurrent with backend/frontend setup
 
 ### Current State

@@ -1,4 +1,4 @@
-# Banking App Phase 1 Backend Scaffolding - Session Results
+# Global Finance Bank Phase 1 Backend Scaffolding - Session Results
 
 **Session**: ses_d5c012d5fffeGWRCMCpCz5S0JB  
 **Date**: Wed Dec 23 2026
@@ -283,7 +283,7 @@ CORS_ORIGIN="http://localhost:5173"
 
 ## Architecture Summary
 
-The banking app Phase 1 backend scaffolding implements a complete Express.js API with:
+The Global Finance Bank Phase 1 backend scaffolding implements a complete Express.js API with:
 
 1. **Authentication**: JWT-based auth with registration and login endpoints
 2. **Authorization**: Role-based access control (`user`/`admin` roles)

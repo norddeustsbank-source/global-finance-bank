@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 120" role="img" aria-labelledby="title desc">
+  <title id="title">Global Finance Bank</title>
+  <desc id="desc">Logo for Global Finance Bank featuring a globe and shield motif with an upward growth accent.</desc>
+  <defs>
+    <style>
+      .wordmark { font-family: "Inter", "Segoe UI", Arial, sans-serif; fill: #0B2A4A; }
+      .brand { font-size: 34px; font-weight: 700; letter-spacing: 0.5px; }
+      .bank { font-size: 34px; font-weight: 600; letter-spacing: 0.5px; }
+      .tagline { font-size: 10px; font-weight: 600; letter-spacing: 2.4px; fill: #1F8A70; text-transform: uppercase; }
+    </style>
+  </defs>
+
+  <!-- Icon: Globe + Shield + Growth -->
+  <g id="icon" transform="translate(20,14)">
+    <!-- Shield base -->
+    <path d="M46 2 L82 14 L82 44 C82 66 66 82 46 92 C26 82 10 66 10 44 L10 14 Z"
+          fill="#0B2A4A"/>
+    <!-- Inner shield highlight line -->
+    <path d="M46 10 L74 20 L74 44 C74 61 62 74 46 82 C30 74 18 61 18 44 L18 20 Z"
+          fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+
+    <!-- Globe circle -->
+    <circle cx="46" cy="44" r="24" fill="#F4F8FB"/>
+    <circle cx="46" cy="44" r="24" fill="none" stroke="#1F8A70" stroke-width="2"/>
+
+    <!-- Latitude lines -->
+    <path d="M24 36 H68" fill="none" stroke="#0B2A4A" stroke-opacity="0.25" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M22.5 44 H69.5" fill="none" stroke="#0B2A4A" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M24 52 H68" fill="none" stroke="#0B2A4A" stroke-opacity="0.25" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Longitude / meridian lines -->
+    <ellipse cx="46" cy="44" rx="10" ry="24" fill="none" stroke="#0B2A4A" stroke-opacity="0.28" stroke-width="1.2"/>
+    <path d="M46 20 V68" fill="none" stroke="#0B2A4A" stroke-opacity="0.28" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Subtle globe arc highlight -->
+    <path d="M30 30 C36 24 56 24 62 30" fill="none" stroke="#1F8A70" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Growth accent (upward arrow) -->
+    <g id="growth">
+      <path d="M58 58 L68 48 L74 54 L86 38" fill="none" stroke="#D4A017" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M79 38 H86 V45" fill="none" stroke="#D4A017" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="58" cy="58" r="2.2" fill="#D4A017"/>
+    </g>
+
+    <!-- Secure base line (vault/secure foundation) -->
+    <path d="M30 76 H62" fill="none" stroke="#D4A017" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M36 80 H56" fill="none" stroke="#1F8A70" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.9"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g id="wordmark" transform="translate(124,48)">
+    <text class="wordmark brand" x="0" y="0">Global Finance</text>
+    <text class="wordmark bank" x="0" y="34" fill="#0B2A4A">Bank</text>
+    <text class="wordmark tagline" x="2" y="56">Trusted. Secure. Global.</text>
+    <!-- Small accent bar -->
+    <rect x="2" y="64" width="52" height="3" rx="1.5" fill="#D4A017"/>
+    <rect x="58" y="64" width="28" height="3" rx="1.5" fill="#1F8A70"/>
+  </g>
+</svg>

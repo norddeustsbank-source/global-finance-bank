@@ -18,14 +18,14 @@ app.get('/health', (req: Request, res: Response) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    service: 'banking-api',
+    service: 'global-finance-bank-api',
   });
 });
 
 // Root endpoint
 app.get('/', (req: Request, res: Response) => {
   res.json({
-    message: 'Banking Application API',
+    message: 'Global Finance Bank API',
     version: '1.0.0',
     status: 'running',
   });

@@ -1,0 +1,59 @@
+{
+  "name": "banking-app",
+  "version": "1.0.0",
+  "description": "Banking application backend with Node.js, TypeScript, and PostgreSQL",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
+    "lint": "eslint .",
+    "db:push": "prisma push",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate make",
+    "db:migrate:run": "prisma migrate deploy",
+    "frontend:dev": "vite",
+    "frontend:build": "vite build"
+  },
+  "keywords": [
+    "banking",
+    "typescript",
+    "express",
+    "prisma"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^5.15.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.11.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@hookform/resolvers": "^3.10.0",
+    "@types/bcrypt": "^5.0.2",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^20.12.12",
+    "@types/supertest": "^6.0.2",
+    "@vitest/coverage-v8": "^1.6.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
+    "supertest": "^7.0.0",
+    "typescript": "^5.5.4",
+    "vitest": "^1.6.0"
+  }
+}

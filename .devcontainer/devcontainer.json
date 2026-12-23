@@ -1,0 +1,56 @@
+{
+  "name": "Banking Application Dev Container",
+  "description": "Development container for banking application backend, database, and frontend",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:0-20",
+  "variesBy": ["postgres", "frontend"],
+
+  "features": {
+    "github/codespaces": true,
+    "nodeship/sdk": "disable",
+    "pnpm": true,
+    "vscode-node-remote": "disable"
+  },
+
+  "postCreateCommand": "pnpm install",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker",
+        "Prisma.prisma",
+        "golang.go",
+        "mongodb.mongodb-vscode"
+      ],
+
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "bash"
+      ]
+    }
+  },
+
+  "runCommand": "pnpm dev",
+
+  "serviceExtensions": "",
+
+  "postStartCommand": [
+    "echo 'Development container is ready'",
+    "echo 'Services available:'",
+    "echo '  - Backend: http://localhost:3000'",
+    "echo '  - Database: localhost:5432'",
+    "echo '  - Prisma Studio: http://localhost:5555'"
+  ],
+
+  "postStartCommandEnv": {},
+
+  "machine": "vscode-remote/container-user",
+
+  "addNetworkingPorts": ["3000", "5432", "5555"],
+
+  "postStartCommandWaitTimeout": 120,
+
+  "featureSummary": true
+}

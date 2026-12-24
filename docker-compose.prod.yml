@@ -1,4 +1,4 @@
-version: "3.9"
+
 
 services:
   backend:
@@ -28,7 +28,7 @@ services:
     environment:
       - POSTGRES_DB=banking_prod_db
       - POSTGRES_USER=banking_prod_user
-      - POSTGRES_PASSWORD=${PROD_POSTGRES_PASSWORD}
+      - POSTGRES_PASSWORD=${PROD_POSTGRES_PASSWORD:?PROD_POSTGRES_PASSWORD is required}
     volumes:
       - pg_data_prod:/var/lib/postgresql/data
     ports:

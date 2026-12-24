@@ -1,9 +1,7 @@
 import { useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 
-interface DashboardPageProps {}
-
-const DashboardPage: DashboardPageProps = () => {
+const DashboardPage = () => {
   const { user, logout } = useAuth()
 
   useEffect(() => {

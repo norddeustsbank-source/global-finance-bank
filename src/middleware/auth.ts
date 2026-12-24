@@ -11,6 +11,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: UserPayload;
+      service?: any;
     }
   }
 }
@@ -33,10 +34,11 @@ export const jwtVerify = (
   }
 
   try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET,
-    ) as UserPayload;
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return res.status(500).json({ error: 'JWT secret not configured' });
+    }
+    const payload = jwt.verify(token, secret) as unknown as UserPayload;
     req.user = payload;
     next();
   } catch (error) {

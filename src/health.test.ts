@@ -3,14 +3,18 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import app from './index';
 
 describe('Global Finance Bank API Health Checks', () => {
-  let server: any;
+  let server: ReturnType<typeof app.listen>;
 
-  beforeAll((done) => {
-    server = app.listen(3001, done);
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => {
+      server = app.listen(3001, () => resolve());
+    });
   });
 
-  afterAll((done) => {
-    server.close(done);
+  afterAll(async () => {
+    await new Promise<void>((resolve, reject) => {
+      server.close((err?: Error) => (err ? reject(err) : resolve()));
+    });
   });
 
   it('should return health status ok', async () => {

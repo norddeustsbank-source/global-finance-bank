@@ -220,5 +220,32 @@ describe('validation schemas', () => {
       // Assert
       expect(result.success).toBe(false);
     });
+
+    it('should reject an amount with more than 2 decimal places', () => {
+      // Arrange
+      const input = { fromAccountId: 'acc-1', toAccountId: 'acc-2', amount: 100.999, type: 'transfer' };
+
+      // Act
+      const result = createTransactionSchema.safeParse(input);
+
+      // Assert
+      expect(result.success).toBe(false);
+    });
+
+    it('should accept amounts with exactly 2 (or fewer) decimal places', () => {
+      // Arrange — includes float values that are not exact in binary
+      const inputs = [0.1, 0.1 + 0.2, 100.99, 12.34];
+
+      // Act & Assert
+      for (const amount of inputs) {
+        const result = createTransactionSchema.safeParse({
+          fromAccountId: 'acc-1',
+          toAccountId: 'acc-2',
+          amount,
+          type: 'transfer',
+        });
+        expect(result.success).toBe(true);
+      }
+    });
   });
 });

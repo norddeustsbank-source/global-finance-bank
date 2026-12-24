@@ -1,4 +1,5 @@
-﻿import { db } from '../config/database';
+﻿import { Prisma } from '@prisma/client';
+import { db } from '../config/database';
 import { DomainError } from './errors';
 
 export type TransactionType = 'transfer' | 'deposit' | 'withdrawal';
@@ -20,6 +21,15 @@ export class TransactionService {
     if (!account) return false;
     if (!userId) return true;
     return account.userId === userId;
+  }
+
+  /**
+   * Balance comparison must go through Prisma's Decimal: balances come back
+   * as Decimal objects, and `<` on them coerces through valueOf/string —
+   * not exact decimal arithmetic.
+   */
+  private hasFunds(balance: any, amount: number): boolean {
+    return !new Prisma.Decimal(balance).lt(new Prisma.Decimal(amount.toString()));
   }
 
   async createTransaction(input: CreateTransactionInput, userId?: string) {
@@ -55,7 +65,7 @@ export class TransactionService {
         if (!this.isOwned(fromAccount, userId)) {
           throw new DomainError('Source account not found', 404);
         }
-        if (fromAccount.balance < amount) {
+        if (!this.hasFunds(fromAccount.balance, amount)) {
           throw new DomainError('Insufficient funds', 422);
         }
 
@@ -81,7 +91,7 @@ export class TransactionService {
       if (!this.isOwned(toAccount, userId)) {
         throw new DomainError('Destination account not found', 404);
       }
-      if (fromAccount.balance < amount) {
+      if (!this.hasFunds(fromAccount.balance, amount)) {
         throw new DomainError('Insufficient funds', 422);
       }
 

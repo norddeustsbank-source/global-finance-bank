@@ -194,6 +194,23 @@ describe('Transaction Routes', () => {
         expect(response.body).toHaveProperty('error');
         expect(serviceMock.createTransaction).not.toHaveBeenCalled();
       });
+
+      it('should reject an amount with more than 2 decimal places', async () => {
+        // Act
+        const response = await request(app)
+          .post('/api/transactions')
+          .send({
+            fromAccountId: 'acc-1',
+            toAccountId: 'acc-2',
+            amount: 100.999,
+            type: 'transfer',
+          })
+          .expect(422);
+
+        // Assert
+        expect(response.body).toHaveProperty('error');
+        expect(serviceMock.createTransaction).not.toHaveBeenCalled();
+      });
     });
   });
 

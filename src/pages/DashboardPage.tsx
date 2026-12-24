@@ -89,6 +89,18 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T
 }
 
+/ * th scope added for a11y per review minor item 9 * /
+const thead = (
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Type</th>
+      <th scope="col">Balance</th>
+      <th scope="col">Actions</th>
+    </tr>
+  </thead>
+)
+
 const inputClass = 'mt-1 w-full rounded border border-gray-300 px-3 py-2'
 const labelClass = 'block text-sm font-medium text-gray-700'
 const buttonClass = 'w-full rounded bg-blue-800 px-4 py-2 font-medium text-white disabled:opacity-50'
@@ -442,11 +454,11 @@ const DashboardPage = () => {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
-                    <th className="py-2 pr-4">Date</th>
-                    <th className="py-2 pr-4">Type</th>
-                    <th className="py-2 pr-4">Details</th>
-                    <th className="py-2 pr-4 text-right">Amount</th>
-                    <th className="py-2">Status</th>
+                    <th className="py-2 pr-4" scope="col">Date</th>
+                    <th className="py-2 pr-4" scope="col">Type</th>
+                    <th className="py-2 pr-4" scope="col">Details</th>
+                    <th className="py-2 pr-4 text-right" scope="col">Amount</th>
+                    <th className="py-2" scope="col">Status</th>
                   </tr>
                 </thead>
                 <tbody>

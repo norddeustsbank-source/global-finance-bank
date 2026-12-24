@@ -1,4 +1,3 @@
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime';
 import { createUserSchema, loginUserSchema } from '../schemas/user';
 import { hashPassword, comparePasswords } from '../utils/bcrypt';
 import { db } from '../config/database';
@@ -6,7 +5,6 @@ import { db } from '../config/database';
 interface User {
   id: string;
   email: string;
-  password: string;
   role: string;
 }
 

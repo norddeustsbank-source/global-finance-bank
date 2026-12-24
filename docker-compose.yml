@@ -43,9 +43,19 @@ services:
       timeout: 5s
       retries: 5
 
-volumes:
-  pg_data:
+  vite:
+    image: node:20-alpine
+    ports:
+      - "5173:5173"
+    command: ["npx", "vite", "--port", "5173", "--host"]
+    depends_on:
+      - backend
+    networks:
+      - global-finance-bank-network
 
 networks:
   global-finance-bank-network:
     driver: bridge
+
+volumes:
+  pg_data:

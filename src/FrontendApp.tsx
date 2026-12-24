@@ -1,8 +1,31 @@
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes, Link, Navigate } from 'react-router-dom'
+import { ReactNode } from 'react'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
+
+function LoadingScreen() {
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-600">Loading…</div>
+  )
+}
+
+/** Sends unauthenticated visitors to /login. */
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth()
+  if (isLoading) return <LoadingScreen />
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
+
+/** Keeps authenticated visitors away from the landing page, login, and register. */
+function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth()
+  if (isLoading) return <LoadingScreen />
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+  return <>{children}</>
+}
 
 function HomePage() {
   return (
@@ -35,24 +58,27 @@ function AppContent() {
         </Link>
         <div className="flex items-center gap-4 text-sm">
           <Link to="/" className="text-gray-700 hover:text-primary-600">Home</Link>
-          <Link to="/login" className="text-gray-700 hover:text-primary-600">Login</Link>
-          <Link to="/register" className="text-gray-700 hover:text-primary-600">Register</Link>
           {user ? (
             <>
+              <Link to="/dashboard" className="text-gray-700 hover:text-primary-600">Dashboard</Link>
               <span className="text-gray-600">Welcome, {user.email}</span>
               <button onClick={logout} className="text-red-600 hover:text-red-700 font-medium">Logout</button>
             </>
           ) : (
-            <></>
+            <>
+              <Link to="/login" className="text-gray-700 hover:text-primary-600">Login</Link>
+              <Link to="/register" className="text-gray-700 hover:text-primary-600">Register</Link>
+            </>
           )}
         </div>
       </nav>
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/" element={<PublicOnlyRoute><HomePage /></PublicOnlyRoute>} />
+        <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
+        <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   )

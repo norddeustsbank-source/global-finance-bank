@@ -1,4 +1,5 @@
 ﻿import { db } from '../config/database';
+import { DomainError } from './errors';
 
 export type TransactionType = 'transfer' | 'deposit' | 'withdrawal';
 
@@ -10,22 +11,33 @@ export interface CreateTransactionInput {
 }
 
 export class TransactionService {
-  async createTransaction(input: CreateTransactionInput) {
+  /**
+   * Ownership check: when a userId is provided, the account must belong
+   * to that user. Missing and foreign accounts are treated identically
+   * so account existence is never leaked.
+   */
+  private isOwned(account: any, userId?: string): boolean {
+    if (!account) return false;
+    if (!userId) return true;
+    return account.userId === userId;
+  }
+
+  async createTransaction(input: CreateTransactionInput, userId?: string) {
     const { fromAccountId, toAccountId, amount, type } = input;
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      throw new Error('Amount must be greater than zero');
+      throw new DomainError('Amount must be greater than zero', 422);
     }
 
     if (!fromAccountId || !toAccountId) {
-      throw new Error('Account IDs are required');
+      throw new DomainError('Account IDs are required', 422);
     }
 
     return db.$transaction(async (tx: any) => {
       if (type === 'deposit') {
         const toAccount = await tx.account.findUnique({ where: { id: toAccountId } });
-        if (!toAccount) {
-          throw new Error('Destination account not found');
+        if (!this.isOwned(toAccount, userId)) {
+          throw new DomainError('Destination account not found', 404);
         }
 
         const updatedTo = await tx.account.update({
@@ -40,11 +52,11 @@ export class TransactionService {
 
       if (type === 'withdrawal') {
         const fromAccount = await tx.account.findUnique({ where: { id: fromAccountId } });
-        if (!fromAccount) {
-          throw new Error('Source account not found');
+        if (!this.isOwned(fromAccount, userId)) {
+          throw new DomainError('Source account not found', 404);
         }
         if (fromAccount.balance < amount) {
-          throw new Error('Insufficient funds');
+          throw new DomainError('Insufficient funds', 422);
         }
 
         const updatedFrom = await tx.account.update({
@@ -63,14 +75,14 @@ export class TransactionService {
         tx.account.findUnique({ where: { id: toAccountId } }),
       ]);
 
-      if (!fromAccount) {
-        throw new Error('Source account not found');
+      if (!this.isOwned(fromAccount, userId)) {
+        throw new DomainError('Source account not found', 404);
       }
-      if (!toAccount) {
-        throw new Error('Destination account not found');
+      if (!this.isOwned(toAccount, userId)) {
+        throw new DomainError('Destination account not found', 404);
       }
       if (fromAccount.balance < amount) {
-        throw new Error('Insufficient funds');
+        throw new DomainError('Insufficient funds', 422);
       }
 
       await tx.account.update({
@@ -85,6 +97,22 @@ export class TransactionService {
       return tx.transaction.create({
         data: { fromAccountId, toAccountId, amount, type },
       });
+    });
+  }
+
+  /**
+   * All transactions touching any of the user's accounts
+   * (either side of the transfer).
+   */
+  async getTransactions(userId: string) {
+    return db.transaction.findMany({
+      where: {
+        OR: [
+          { fromAccount: { is: { userId } } },
+          { toAccount: { is: { userId } } },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
     });
   }
 }

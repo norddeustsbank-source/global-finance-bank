@@ -11,6 +11,17 @@ vi.mock('../config/database', () => ({
   },
 }));
 
+import { db } from '../config/database';
+import { AccountService } from './account';
+
+const mockedDb = db as unknown as {
+  account: {
+    create: ReturnType<typeof vi.fn>;
+    findUnique: ReturnType<typeof vi.fn>;
+    findMany: ReturnType<typeof vi.fn>;
+  };
+};
+
 const mockDb = {
   account: {
     findUnique: vi.fn(),
@@ -122,5 +133,125 @@ describe('createMockUser', () => {
 
     expect(user.email).toBe('admin@example.com');
     expect(user.role).toBe('user');
+  });
+});
+
+describe('AccountService', () => {
+  let service: AccountService;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    service = new AccountService();
+  });
+
+  describe('createAccount', () => {
+    it('should create an account with default balance 0 for the user', async () => {
+      // Arrange
+      mockedDb.account.create.mockResolvedValue({
+        id: 'acc-1',
+        userId: 'user-1',
+        type: 'checking',
+        balance: 0,
+      });
+
+      // Act
+      const result = await service.createAccount('user-1', {});
+
+      // Assert
+      expect(mockedDb.account.create).toHaveBeenCalledWith({
+        data: { userId: 'user-1', type: 'checking', balance: 0 },
+      });
+      expect(result).toMatchObject({ id: 'acc-1', balance: 0 });
+    });
+
+    it('should create an account with the requested type', async () => {
+      // Arrange
+      mockedDb.account.create.mockResolvedValue({
+        id: 'acc-2',
+        userId: 'user-1',
+        type: 'savings',
+        balance: 0,
+      });
+
+      // Act
+      const result = await service.createAccount('user-1', { type: 'savings' });
+
+      // Assert
+      expect(mockedDb.account.create).toHaveBeenCalledWith({
+        data: { userId: 'user-1', type: 'savings', balance: 0 },
+      });
+      expect(result).toMatchObject({ type: 'savings' });
+    });
+
+    it('should reject an invalid account type with a 422 domain error', async () => {
+      // Act & Assert
+      await expect(
+        service.createAccount('user-1', { type: 'invalid' as any }),
+      ).rejects.toMatchObject({ statusCode: 422, message: 'Invalid account data' });
+      expect(mockedDb.account.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getAccounts', () => {
+    it('should return only the current user accounts', async () => {
+      // Arrange
+      mockedDb.account.findMany.mockResolvedValue([
+        { id: 'acc-1', userId: 'user-1', balance: 100 },
+      ]);
+
+      // Act
+      const result = await service.getAccounts('user-1');
+
+      // Assert
+      expect(mockedDb.account.findMany).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe('getAccountById', () => {
+    it('should return the account when it exists and belongs to the user', async () => {
+      // Arrange
+      mockedDb.account.findUnique.mockResolvedValue({
+        id: 'acc-1',
+        userId: 'user-1',
+        balance: 50,
+      });
+
+      // Act
+      const result = await service.getAccountById('user-1', 'acc-1');
+
+      // Assert
+      expect(mockedDb.account.findUnique).toHaveBeenCalledWith({ where: { id: 'acc-1' } });
+      expect(result).toMatchObject({ id: 'acc-1', userId: 'user-1' });
+    });
+
+    it('should throw a 404 domain error when the account does not exist', async () => {
+      // Arrange
+      mockedDb.account.findUnique.mockResolvedValue(null);
+
+      // Act & Assert
+      await expect(service.getAccountById('user-1', 'missing')).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Account not found',
+      });
+    });
+
+    it('should throw a 404 domain error when the account belongs to another user', async () => {
+      // Arrange
+      mockedDb.account.findUnique.mockResolvedValue({
+        id: 'acc-1',
+        userId: 'other-user',
+        balance: 50,
+      });
+
+      // Act & Assert
+      await expect(service.getAccountById('user-1', 'acc-1')).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Account not found',
+      });
+    });
   });
 });

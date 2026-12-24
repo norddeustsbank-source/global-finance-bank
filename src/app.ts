@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import userRoutes from './routes/user';
 import accountRoutes from './routes/account';
 import transactionRoutes from './routes/transaction';
+import { serviceMiddleware } from './middleware/service';
 
 const app = express();
 
@@ -27,6 +28,16 @@ const globalRateLimiter = rateLimit({
 });
 app.use(globalRateLimiter);
 
+// Health check
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'global-finance-bank-api' });
+});
+
+// Request-scoped banking services on req.service.
+// Routes run `authenticate` before their handlers, so service methods
+// only ever see an authenticated req.user.
+app.use(serviceMiddleware);
+
 // Routes registration
 app.use('/api/auth', userRoutes);
 app.use('/api/accounts', accountRoutes);
@@ -46,7 +57,13 @@ app.use(
     _next: NextFunction,
   ) => {
     console.error('Error:', err);
-    const status = err.message === 'Not Found' ? 404 : 500;
+    const errStatus = (err as { statusCode?: number }).statusCode;
+    const status =
+      err.message === 'Not Found'
+        ? 404
+        : typeof errStatus === 'number'
+          ? errStatus
+          : 500;
     res.status(status).json({
       error: err.message || 'Internal Server Error',
     });

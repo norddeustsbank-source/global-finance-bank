@@ -37,6 +37,7 @@ model Transaction {
   toAccountId   String?
   amount        Float
   type          String
+  status        String      @default("completed")
   createdAt     DateTime    @default(now())
 
   fromAccount   Account?    @relation("from", fields: [fromAccountId], references: [id])

@@ -15,6 +15,7 @@ const prismaMock = vi.hoisted(() => {
     },
     transaction: {
       create: vi.fn(),
+      findMany: vi.fn(),
     },
   };
 
@@ -319,6 +320,143 @@ describe('TransactionService', () => {
         }),
       ).rejects.toThrow('DB write failed');
       expect(prismaMock.tx.transaction.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ownership', () => {
+    it('should reject transfer when the source account belongs to another user', async () => {
+      // Arrange
+      prismaMock.tx.account.findUnique
+        .mockResolvedValueOnce({ id: 'acc-1', balance: 500, userId: 'other-user' })
+        .mockResolvedValueOnce({ id: 'acc-2', balance: 200, userId: 'user-1' });
+
+      // Act & Assert
+      await expect(
+        service.createTransaction(
+          {
+            fromAccountId: 'acc-1',
+            toAccountId: 'acc-2',
+            amount: 100,
+            type: 'transfer',
+          },
+          'user-1',
+        ),
+      ).rejects.toMatchObject({ statusCode: 404, message: 'Source account not found' });
+      expect(prismaMock.tx.account.update).not.toHaveBeenCalled();
+      expect(prismaMock.tx.transaction.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject deposit into an account that belongs to another user', async () => {
+      // Arrange
+      prismaMock.tx.account.findUnique.mockResolvedValueOnce({
+        id: 'acc-2',
+        balance: 0,
+        userId: 'other-user',
+      });
+
+      // Act & Assert
+      await expect(
+        service.createTransaction(
+          { fromAccountId: 'acc-1', toAccountId: 'acc-2', amount: 50, type: 'deposit' },
+          'user-1',
+        ),
+      ).rejects.toMatchObject({ statusCode: 404, message: 'Destination account not found' });
+      expect(prismaMock.tx.account.update).not.toHaveBeenCalled();
+    });
+
+    it('should allow transfer between accounts owned by the user', async () => {
+      // Arrange
+      prismaMock.tx.account.findUnique
+        .mockResolvedValueOnce({ id: 'acc-1', balance: 500, userId: 'user-1' })
+        .mockResolvedValueOnce({ id: 'acc-2', balance: 200, userId: 'user-1' });
+      prismaMock.tx.account.update
+        .mockResolvedValueOnce({ id: 'acc-1', balance: 400 })
+        .mockResolvedValueOnce({ id: 'acc-2', balance: 300 });
+      prismaMock.tx.transaction.create.mockResolvedValue({ id: 'tx-own', type: 'transfer' });
+
+      // Act
+      const result = await service.createTransaction(
+        {
+          fromAccountId: 'acc-1',
+          toAccountId: 'acc-2',
+          amount: 100,
+          type: 'transfer',
+        },
+        'user-1',
+      );
+
+      // Assert
+      expect(result).toMatchObject({ id: 'tx-own', type: 'transfer' });
+      expect(prismaMock.tx.account.update).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('domain error status codes', () => {
+    it('should map insufficient funds to a 422 domain error', async () => {
+      // Arrange
+      prismaMock.tx.account.findUnique.mockResolvedValueOnce({
+        id: 'acc-1',
+        balance: 10,
+        userId: 'user-1',
+      });
+
+      // Act & Assert
+      await expect(
+        service.createTransaction(
+          { fromAccountId: 'acc-1', toAccountId: 'acc-1', amount: 100, type: 'withdrawal' },
+          'user-1',
+        ),
+      ).rejects.toMatchObject({ statusCode: 422, message: 'Insufficient funds' });
+      expect(prismaMock.tx.transaction.create).not.toHaveBeenCalled();
+    });
+
+    it('should map a missing account to a 404 domain error', async () => {
+      // Act & Assert
+      await expect(
+        service.createTransaction({
+          fromAccountId: 'missing',
+          toAccountId: 'also-missing',
+          amount: 10,
+          type: 'transfer',
+        }),
+      ).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it('should map a non-positive amount to a 422 domain error', async () => {
+      // Act & Assert
+      await expect(
+        service.createTransaction({
+          fromAccountId: 'acc-1',
+          toAccountId: 'acc-2',
+          amount: 0,
+          type: 'transfer',
+        }),
+      ).rejects.toMatchObject({ statusCode: 422 });
+      expect(prismaMock.db.$transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getTransactions', () => {
+    it('should list transactions where the user is sender or receiver', async () => {
+      // Arrange
+      prismaMock.db.transaction.findMany.mockResolvedValue([
+        { id: 'tx-1', amount: 100, type: 'transfer' },
+      ]);
+
+      // Act
+      const result = await service.getTransactions('user-1');
+
+      // Assert
+      expect(prismaMock.db.transaction.findMany).toHaveBeenCalledWith({
+        where: {
+          OR: [
+            { fromAccount: { is: { userId: 'user-1' } } },
+            { toAccount: { is: { userId: 'user-1' } } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(result).toEqual([{ id: 'tx-1', amount: 100, type: 'transfer' }]);
     });
   });
 });

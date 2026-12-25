@@ -11,3 +11,9 @@ app.listen(port, '127.0.0.1', () => {
   console.log(`API listening on http://127.0.0.1:${port}`);
   console.log(`Authentication endpoints: /api/auth/register, /api/auth/login, /api/auth/me`);
 });
+import path from 'path';
+
+// Catch-all: serve React app for any non-API route (React Router support)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dist/index.html'));
+});
